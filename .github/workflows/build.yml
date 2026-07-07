@@ -1,0 +1,42 @@
+# Builds MrFixIt.exe on GitHub's Windows runners — no Windows PC needed.
+#
+# How to use:
+#   1. Create a GitHub repo (e.g. github.com/kanibusrex/MrFixIt)
+#   2. Put mr_fixit.py, icon.ico, icon_256.png at the repo root
+#   3. Put this file at: .github/workflows/build.yml
+#   4. Push — or go to the Actions tab and click "Run workflow"
+#   5. When it finishes, download "MrFixIt-Windows" from the run's
+#      Artifacts section. Inside is MrFixIt.exe.
+
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyInstaller
+        run: pip install pyinstaller
+
+      - name: Build executable
+        run: >
+          pyinstaller --onefile --windowed --name MrFixIt --icon icon.ico
+          --add-data "icon.ico;."
+          --add-data "icon_256.png;."
+          mr_fixit.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MrFixIt-Windows
+          path: dist/MrFixIt.exe
